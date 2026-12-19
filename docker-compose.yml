@@ -1,0 +1,94 @@
+services:
+  discovery-service:
+    build:
+      context: ./Discovery-Service
+      dockerfile: Dockerfile
+    image: discovery-service:local
+    container_name: discovery-service
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  identity-service:
+    build:
+      context: ./Identity-Service
+      dockerfile: Dockerfile
+    image: identity-service:local
+    container_name: identity-service
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: "8081"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  demande-service:
+    build:
+      context: ./Demande-Service
+      dockerfile: Dockerfile
+    image: demande-service:local
+    container_name: demande-service
+    ports:
+      - "8082:8082"
+    environment:
+      SERVER_PORT: "8082"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  intervention-service:
+    build:
+      context: ./Intervention-Service
+      dockerfile: Dockerfile
+    image: intervention-service:local
+    container_name: intervention-service
+    ports:
+      - "8083:8083"
+    environment:
+      SERVER_PORT: "8083"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  gateway-service:
+    build:
+      context: ./Gateway-Service
+      dockerfile: Dockerfile
+    image: gateway-service:local
+    container_name: gateway-service
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s

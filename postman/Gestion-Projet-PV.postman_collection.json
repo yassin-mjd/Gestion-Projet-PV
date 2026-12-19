@@ -1,0 +1,232 @@
+{
+  "info": {
+    "name": "Gestion-Projet-PV",
+    "description": "Collection Postman pour l'application photovoltaïque. Flux via l'API Gateway (:8080), qui valide le JWT et propage X-User-Id / X-User-Role. Connectez-vous d'abord avec chaque rôle pour remplir les variables de token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "chefToken", "value": "" },
+    { "key": "techToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0 - Auth (login par rôle)",
+      "item": [
+        {
+          "name": "Login client (med)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "const r = pm.response.json();", "if (r && r.token) { pm.collectionVariables.set('token', r.token); }" ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{gateway}}/auth/login", "host": [ "{{gateway}}" ], "path": [ "auth", "login" ] },
+            "body": { "mode": "raw", "raw": "{\"login\":\"med@gmail.com\",\"password\":\"med9957\"}" }
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "const r = pm.response.json();", "if (r && r.token) { pm.collectionVariables.set('adminToken', r.token); }" ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{gateway}}/auth/login", "host": [ "{{gateway}}" ], "path": [ "auth", "login" ] },
+            "body": { "mode": "raw", "raw": "{\"login\":\"admin@pv.ma\",\"password\":\"admin123\"}" }
+          }
+        },
+        {
+          "name": "Login chef de projet",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "const r = pm.response.json();", "if (r && r.token) { pm.collectionVariables.set('chefToken', r.token); }" ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{gateway}}/auth/login", "host": [ "{{gateway}}" ], "path": [ "auth", "login" ] },
+            "body": { "mode": "raw", "raw": "{\"login\":\"chef@pv.ma\",\"password\":\"chef123\"}" }
+          }
+        },
+        {
+          "name": "Login technicien",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "const r = pm.response.json();", "if (r && r.token) { pm.collectionVariables.set('techToken', r.token); }" ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{gateway}}/auth/login", "host": [ "{{gateway}}" ], "path": [ "auth", "login" ] },
+            "body": { "mode": "raw", "raw": "{\"login\":\"tech@pv.ma\",\"password\":\"tech123\"}" }
+          }
+        },
+        {
+          "name": "Register (client)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{gateway}}/auth/register", "host": [ "{{gateway}}" ], "path": [ "auth", "register" ] },
+            "body": { "mode": "raw", "raw": "{\"nom\":\"Ali\",\"prenom\":\"Ali\",\"email\":\"ali@pv.ma\",\"telephone\":\"0600000009\",\"password\":\"ali123\",\"adresse\":\"Rabat\"}" }
+          }
+        },
+        {
+          "name": "Liste des utilisateurs",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{adminToken}}" } ],
+            "url": { "raw": "{{gateway}}/users", "host": [ "{{gateway}}" ], "path": [ "users" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 - Demande",
+      "item": [
+        {
+          "name": "Créer une demande (client)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{gateway}}/demandes", "host": [ "{{gateway}}" ], "path": [ "demandes" ] },
+            "body": { "mode": "raw", "raw": "{\"type\":\"INSTALLATION\",\"emplacement\":\"Casablanca\",\"nombrePanneaux\":10,\"description\":\"Toit maison\"}" }
+          }
+        },
+        {
+          "name": "Demandes en attente (admin)",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{adminToken}}" } ],
+            "url": { "raw": "{{gateway}}/demandes?statut=EN_ATTENTE", "host": [ "{{gateway}}" ], "path": [ "demandes" ], "query": [ { "key": "statut", "value": "EN_ATTENTE" } ] }
+          }
+        },
+        {
+          "name": "Affecter à un chef (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": { "raw": "{{gateway}}/demandes/1/affecter", "host": [ "{{gateway}}" ], "path": [ "demandes", "1", "affecter" ] },
+            "body": { "mode": "raw", "raw": "{\"chefProjetId\":2}" }
+          }
+        },
+        {
+          "name": "Mes affectations (chef)",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{chefToken}}" } ],
+            "url": { "raw": "{{gateway}}/demandes/mes-affectations", "host": [ "{{gateway}}" ], "path": [ "demandes", "mes-affectations" ] }
+          }
+        },
+        {
+          "name": "Étude + devis (chef)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{chefToken}}" }
+            ],
+            "url": { "raw": "{{gateway}}/demandes/1/devis", "host": [ "{{gateway}}" ], "path": [ "demandes", "1", "devis" ] },
+            "body": { "mode": "raw", "raw": "{\"surface\":60,\"orientation\":\"SUD\",\"puissance\":4000,\"mainOeuvre\":5000}" }
+          }
+        },
+        {
+          "name": "Accepter la demande (chef)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{chefToken}}" } ],
+            "url": { "raw": "{{gateway}}/demandes/1/accepter", "host": [ "{{gateway}}" ], "path": [ "demandes", "1", "accepter" ] }
+          }
+        },
+        {
+          "name": "Rejeter la demande (chef)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{chefToken}}" }
+            ],
+            "url": { "raw": "{{gateway}}/demandes/1/rejeter", "host": [ "{{gateway}}" ], "path": [ "demandes", "1", "rejeter" ] },
+            "body": { "mode": "raw", "raw": "{\"motif\":\"Budget insuffisant\"}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Intervention",
+      "item": [
+        {
+          "name": "Créer une pièce (chef)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{chefToken}}" }
+            ],
+            "url": { "raw": "{{gateway}}/pieces", "host": [ "{{gateway}}" ], "path": [ "pieces" ] },
+            "body": { "mode": "raw", "raw": "{\"reference\":\"PV-250W\",\"nom\":\"Panneau 250W\",\"prixUnitaire\":2500}" }
+          }
+        },
+        {
+          "name": "Lister les pièces",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{chefToken}}" } ],
+            "url": { "raw": "{{gateway}}/pieces", "host": [ "{{gateway}}" ], "path": [ "pieces" ] }
+          }
+        },
+        {
+          "name": "Créer une intervention (chef)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{chefToken}}" }
+            ],
+            "url": { "raw": "{{gateway}}/interventions", "host": [ "{{gateway}}" ], "path": [ "interventions" ] },
+            "body": { "mode": "raw", "raw": "{\"demandeId\":1,\"adresse\":\"Casablanca\",\"description\":\"Installation toiture\",\"technicienIds\":[3],\"pieces\":[{\"pieceId\":1,\"quantite\":10}]}" }
+          }
+        },
+        {
+          "name": "Mes interventions (technicien)",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{techToken}}" } ],
+            "url": { "raw": "{{gateway}}/interventions/mes-interventions", "host": [ "{{gateway}}" ], "path": [ "interventions", "mes-interventions" ] }
+          }
+        },
+        {
+          "name": "Démarrer l'intervention (technicien)",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{techToken}}" } ],
+            "url": { "raw": "{{gateway}}/interventions/1/demarrer", "host": [ "{{gateway}}" ], "path": [ "interventions", "1", "demarrer" ] }
+          }
+        },
+        {
+          "name": "Clôturer l'intervention (technicien)",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{techToken}}" } ],
+            "url": { "raw": "{{gateway}}/interventions/1/cloturer", "host": [ "{{gateway}}" ], "path": [ "interventions", "1", "cloturer" ] }
+          }
+        },
+        {
+          "name": "Pièces d'une intervention",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{chefToken}}" } ],
+            "url": { "raw": "{{gateway}}/interventions/1/pieces", "host": [ "{{gateway}}" ], "path": [ "interventions", "1", "pieces" ] }
+          }
+        }
+      ]
+    }
+  ]
+}
